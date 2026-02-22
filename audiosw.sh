@@ -2,9 +2,6 @@
 
 GPIO_PIN=27
 GPIO_NAME="gpio${GPIO_PIN}"
-GPIO_DIR="/sys/class/gpio/${GPIO_NAME}"
-GPIO_DIRECTION="${GPIO_DIR}/direction"
-GPIO_VAL="${GPIO_DIR}/value"
 OUT=false
 NEXT_STATE=ST_OFF
 STATE=$NEXT_STATE
@@ -21,21 +18,12 @@ trap cleanup SIGTERM SIGINT
 # Set GPIP Out: In/OFF
 #
 set_pwr() {
-  if [ ! -d "$GPIO_DIR" ]; then
-    echo "Create GPIO PIN as output"
-    echo $GPIO_PIN > /sys/class/gpio/export
-    while [ `cat ${GPIO_DIRECTION}` != "out" ] 
-    do
-     echo out > ${GPIO_DIRECTION} 2>/dev/null
-     sleep 0.1
-    done
-  fi
   if $1 ; then
     echo "Switch $GPIO_NAME on!"
-    echo 1 > ${GPIO_VAL}
+   pinctrl set $GPIO_PIN op dh
   else
     echo "Switch $GPIO_NAME off!"
-    echo 0 > ${GPIO_VAL}
+    pinctrl set $GPIO_PIN op dl
   fi
 }
 
